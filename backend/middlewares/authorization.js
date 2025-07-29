@@ -13,6 +13,11 @@ const authMiddleware = (req, res, next) => {
     const token = authoHeader.split(' ')[1];
     try {
         const decodedMessage = jwt.verify(token, JWT_SECRET);
+        if (!decodedMessage.userId)
+            res.status(403).json({
+                message: 'Authentication failed.',
+            })
+
         req.userId = decoded.userId;
         next();
     } catch(err) {

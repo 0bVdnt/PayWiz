@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const zod = require('zod');
 const User = require('../db');
 const JWT_SECRET = require('../config');
+const authMiddleware = require('../middlewares/authorization');
 
 const router = express.Router();
 
@@ -83,6 +84,53 @@ router.post('/signin', async (req, res) => {
     res.json({
         message: 'Signed in successfully',
         token,
+    })
+})
+
+const updateBody = zod.object({
+    password: zod.string().min(8).optional(),
+    firstName: zod.string().optional(),
+    lastName: zod.string().optional(),
+})
+
+router.put('/', authMiddleware, async (req, res) => {
+    const { success } = updateBody.safeParse(req.body);
+    if (!success) {
+        res.json(411).json({
+            message: 'Error while updating information',
+        })
+    }
+
+    await User.updateOne({
+        id: req.userId,
+    })
+
+    res.json({
+        message: "Updated detail(s) successfully.",
+    })
+})
+
+router.get('/search-user', async (req, res) => {
+    const filter = req.query.filter || '';
+    const users = await User.find({
+        $or: [{
+            firstName: {
+                '$regex': filter
+            }
+        }, {
+            lastName: {
+                '$regex': filter
+            }
+        }]
+    })
+
+    res.json({
+        user: users.map(user => ({
+            username: user.username,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            _id: user._id,
+        }))
     })
 })
 module.exports = router;
