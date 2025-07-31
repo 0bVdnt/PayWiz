@@ -29,10 +29,24 @@ const userSchema = new mongoose.Schema({
         minlength: 3,
         maxlength: 30
     }
-})
+});
 
-const User = mongoose.model('User', userSchema)
+const accountSchema = new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId, // Reference to the User model
+        ref: 'User', // This creates the reference, the reference ensures that the balance/accountmodel has a valid entry of balance only when User exists
+        required: true,
+    },
+    balanceString: { // Storing with a precision of up to 4 digits after the decimal. The last four digits are always after the decimal point
+        type: Number,
+        required: true,
+    },
+});
+
+const User = mongoose.model('User', userSchema);
+const Account = mongoose.model('Account', accountSchema);
 
 module.exports = {
     User,
-}
+    Account,
+};

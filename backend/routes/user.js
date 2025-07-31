@@ -2,6 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const zod = require('zod');
 const User = require('../db');
+const Account = require('../db');
 const JWT_SECRET = require('../config');
 const authMiddleware = require('../middlewares/authorization');
 
@@ -38,6 +39,12 @@ router.post('/signup', async (req, res) => {
             lastName: req.body.lastName,
         })
         const userId = user._id;
+
+        // Create an account for the new user
+        await Account.create({
+            userId,
+            balance: 1 + Math.random() * 100000, // Randomly set the balace in the range [0, 100000]
+        })
 
         const token = jwt.sign({
             userId,
