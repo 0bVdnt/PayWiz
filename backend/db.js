@@ -33,11 +33,11 @@ const userSchema = new mongoose.Schema({
 
 const accountSchema = new mongoose.Schema({
     userId: {
-        type: mongoose.Schema.Types.ObjectId, // Reference to the User model
-        ref: 'User', // This creates the reference, the reference ensures that the balance/accountmodel has a valid entry of balance only when User exists
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
         required: true,
     },
-    balanceString: { // Storing with a precision of up to 4 digits after the decimal. The last four digits are always after the decimal point
+    balance: {
         type: Number,
         required: true,
     },

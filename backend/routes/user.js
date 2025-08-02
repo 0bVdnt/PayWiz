@@ -1,15 +1,14 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const zod = require('zod');
-const User = require('../db');
-const Account = require('../db');
+const { User, Account } = require('../db');
 const JWT_SECRET = require('../config');
 const authMiddleware = require('../middlewares/authorization');
 
 const router = express.Router();
 
 const signupSchema = zod.object({
-    fistName: zod.string(),
+    firstName: zod.string(),
     lastName: zod.string(),
     username: zod.string().email(),
     password: zod.string().min(8),
@@ -18,7 +17,7 @@ const signupSchema = zod.object({
 router.post('/signup', async (req, res) => {
     const { success } = signupSchema.safeParse(req.body)
     if (!success) {
-        res.status(411).json({
+        return res.status(411).json({
             message: 'Incorrect inputs'
         })
     }
@@ -56,7 +55,7 @@ router.post('/signup', async (req, res) => {
         })
 
     } catch (error) {
-        res.status(411).json({
+        return res.status(411).json({
             message: "Error in inputs / User already exists",
         })
     }
@@ -70,7 +69,7 @@ const signinSchema = zod.object({
 router.post('/signin', async (req, res) => {
     const { success } = signinSchema.safeParse(req.body)
     if (!success) {
-        res.status(411).json({
+        return res.status(411).json({
             message: 'Incorrect inputs'
         })
     }
@@ -78,6 +77,7 @@ router.post('/signin', async (req, res) => {
     const user = await User.findOne({
         username: req.body.username,
     })
+    
     if (!user) {
         return res.status(411).json({
             message: 'User does not exist'
@@ -103,13 +103,21 @@ const updateBody = zod.object({
 router.put('/', authMiddleware, async (req, res) => {
     const { success } = updateBody.safeParse(req.body);
     if (!success) {
-        res.json(411).json({
+        return res.status(411).json({
             message: 'Error while updating information',
         })
     }
 
+    // Create update object with only provided fields
+    const updateFields = {};
+    if (req.body.firstName !== undefined) updateFields.firstName = req.body.firstName;
+    if (req.body.lastName !== undefined) updateFields.lastName = req.body.lastName;
+    if (req.body.password !== undefined) updateFields.password = req.body.password;
+
     await User.updateOne({
-        id: req.userId,
+        _id: req.userId,
+    }, {
+        $set: updateFields
     })
 
     res.json({

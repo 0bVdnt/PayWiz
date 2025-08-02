@@ -5,7 +5,7 @@ const authMiddleware = (req, res, next) => {
     const authoHeader = req.headers.authorization;
 
     if (!authoHeader || !authoHeader.startsWith('Bearer ')) {
-        res.status(403).json({
+        return res.status(403).json({
             message: 'Authentication failed.',
         })
     }
@@ -14,11 +14,11 @@ const authMiddleware = (req, res, next) => {
     try {
         const decodedMessage = jwt.verify(token, JWT_SECRET);
         if (!decodedMessage.userId)
-            res.status(403).json({
+            return res.status(403).json({
                 message: 'Authentication failed.',
             })
 
-        req.userId = decoded.userId;
+        req.userId = decodedMessage.userId;
         next();
     } catch(err) {
         return res.status(403).json({

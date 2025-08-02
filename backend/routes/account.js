@@ -1,15 +1,15 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/authorization');
 const { Account } = require('../db');
-
-const router = express.router();
+const mongoose = require('mongoose');
+const router = express.Router();
 
 router.get('/balance', authMiddleware, async (req, res) => {
     const account = await Account.findOne({
         userId: req.userId,
     })
     res.json({
-        balance: account.balance * 0.0001,
+        balance: account.balance,
     })
 })
 
@@ -22,8 +22,16 @@ router.post('/transfer', authMiddleware, async (req, res) => {
     
     // Find the accounts in the transaction
     const fromAccount = await Account.findOne({ userId: req.userId }).session(session);
+    
+    // When sender and reciever are the same person
+    if (to === req.userId) {
+        await session.abortTransaction();
+        return res.status(400).json({
+            message: 'Sender and reciever can\'t be the same person.'
+        })
+    }
 
-    if (!fromAccount || fromAccount.balance < amount * 10000) {
+    if (!fromAccount || fromAccount.balance < amount) {
         await session.abortTransaction();
         return res.status(400).json({
             message: 'Insufficient balance.',
@@ -39,8 +47,8 @@ router.post('/transfer', authMiddleware, async (req, res) => {
         })
     }
 
-    await Account.updateOne({ userId: req.userId }, { $inc: { balance: (-amount) * 10000}}).session(session);
-    await Account.updateOne({ userId: req.userId }, { $inc: { balance: + amount * 10000}}).session(session);
+    await Account.updateOne({ userId: req.userId }, { $inc: { balance: (-amount)}}).session(session);
+    await Account.updateOne({ userId: to }, { $inc: { balance: + amount}}).session(session);
 
     // Commit the transaction
     await session.commitTransaction();
