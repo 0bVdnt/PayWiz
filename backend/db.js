@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 
-mongoose.connect('mongodb://localhost:27017/paytm')
+mongoose.connect('mongodb://localhost:27017/paywiz')
 
 const userSchema = new mongoose.Schema({
     firstName: {

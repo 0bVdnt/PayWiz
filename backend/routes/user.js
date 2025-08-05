@@ -83,6 +83,12 @@ router.post('/signin', async (req, res) => {
             message: 'User does not exist'
         })
     }
+    
+    if (user.password !== req.body.password) {
+        return res.status(411).json({
+            message: 'Incorrect password'
+        })
+    }
 
     const token = jwt.sign({ 
         userId: user._id 
