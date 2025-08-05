@@ -34,10 +34,12 @@ export function Dashboard() {
         fetchBalance();
     }, []);
 
-    return <div>
+    return <div className="min-h-screen bg-gray-50">
         <Appbar/>
-        <div className="m-8">
-            <Balance value={balance.toLocaleString()}/>
+        <div className="max-w-4xl mx-auto px-6 py-8">
+            <div className="mb-8">
+                <Balance value={balance.toLocaleString()}/>
+            </div>
             <Users />
         </div>
     </div>

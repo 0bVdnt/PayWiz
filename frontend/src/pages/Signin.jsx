@@ -12,22 +12,29 @@ export function Signin() {
     const [password, setPassword] = useState('');
     const navigate = useNavigate();
 
-    return <div className="bg-slate-300 h-screen flex justify-center">
-        <div className="flex flex-col justify-center">
-            <div className="rounded-lg bg-white w-80 text-center p-2 h-max px-4">
-                <Header label={"Sign in"} />
-                <SubHeader label={"Enter your username and password to log in to your account"}/>
+    return <div className="min-h-screen bg-gray-50 flex justify-center items-center p-4">
+        <div className="w-full max-w-md">
+            <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                <div className="text-center mb-8">
+                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <Header label={"Welcome Back"} />
+                    <SubHeader label={"Enter your credentials to access your account"}/>
+                </div>
                 <InputBox 
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder='username@mail.com' 
+                    placeholder='Enter your email' 
                     label={'Email'}
                 />
                 <InputBox 
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="password@123" 
+                    placeholder="Enter your password" 
                     label={'Password'}
                 />
-                <div className="pt-4">
+                <div className="pt-6">
                     <Button 
                         onClick={async () => {
                             try {
@@ -41,10 +48,10 @@ export function Signin() {
                                 alert(error.response?.data?.message || 'Signin failed');
                             }
                         }} 
-                        label={'Sign in'} 
+                        label={'Sign In'} 
                     />
                 </div>
-                <Footer label={"Don't have an account ?"} text={'Sign up'} linkTo={'/signup'} />
+                <Footer label={"Don't have an account?"} text={'Sign up'} linkTo={'/signup'} />
             </div>
         </div>
     </div>

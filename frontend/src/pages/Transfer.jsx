@@ -8,35 +8,48 @@ export function Transfer() {
     const name = searchParams.get('name');
     const [amount, setAmount] = useState(0);
 
-    return <div className="flex justify-center h-screen bg-gray-100">
-        <div className="h-full flex flex-col justify-center">
-            <div className="border h-min text-card-foreground max-w-md p-4 space-y-8 w-96 bg-white shadow-lg rounded-lg">
-                <div className="flex flex-col space-y-1.5 p-6">
-                    <h2 className="text-3xl font-bold text-center">Send Money</h2>
-                </div>
-                <div className="p-6">
-                    <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
-                            <span className="text-2xl text-white">{name[0].toUpperCase()}</span>
-                        </div>
-                        <h3 className="text-2xl font-semibold">{name}</h3>
+    return <div className="min-h-screen bg-gray-50 flex justify-center items-center p-4">
+        <div className="w-full max-w-md">
+            <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                <div className="text-center mb-8">
+                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
                     </div>
-                    <div className="space-y-4">
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="amount">
-                                Amount (in Rs)
-                            </label>
-                            <input
-                                onChange={(e) => {
-                                    setAmount(e.target.value);
-                                }}
-                                type="number"
-                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                                id="amount"
-                                placeholder="Enter amount"
-                            />
+                    <h2 className="text-3xl font-bold text-gray-900 mb-2">Send Money</h2>
+                    <p className="text-gray-600">Transfer funds securely</p>
+                </div>
+                
+                <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center shadow-md">
+                            <span className="text-xl text-gray-700 font-semibold">{name[0].toUpperCase()}</span>
                         </div>
-                        <button onClick={async () => {
+                        <div>
+                            <h3 className="text-xl font-semibold text-gray-900">{name}</h3>
+                            <p className="text-sm text-gray-500">Recipient</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="amount">
+                            Amount (₹)
+                        </label>
+                        <input
+                            onChange={(e) => {
+                                setAmount(e.target.value);
+                            }}
+                            type="number"
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 bg-white shadow-sm"
+                            id="amount"
+                            placeholder="Enter amount"
+                        />
+                    </div>
+                    <button 
+                        onClick={async () => {
                             try {
                                 const response = await axios.post("http://localhost:3000/api/v1/account/transfer", {
                                     to: id,
@@ -51,10 +64,11 @@ export function Transfer() {
                             } catch (error) {
                                 alert(error.response?.data?.message || 'Transfer failed');
                             }
-                        }} className="justify-center rounded-md text-sm font-medium ring-offset-background transition-colors h-10 px-4 py-2 w-full bg-green-500 text-white">
-                            Initiate Transfer
-                        </button>
-                    </div>
+                        }} 
+                        className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-lg"
+                    >
+                        Send Money
+                    </button>
                 </div>
             </div>
         </div>
